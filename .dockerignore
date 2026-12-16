@@ -1,0 +1,10 @@
+.git
+.gitignore
+.env
+*.log
+coverage
+dist
+node_modules
+src/generated
+tests
+work

@@ -7,18 +7,13 @@ eq = $(if $(or $(1),$(2)),$(and $(findstring $(1),$(2)),\
                                 $(findstring $(2),$(1))),1)
 
 
-
-
 ###########
 # Aliases #
 ###########
 
 down: docker.down
-
-
+logs: docker.logs
 up: docker.up
-
-
 
 
 ###################
@@ -34,27 +29,30 @@ docker.down:
 	-docker compose down --rmi=local -v
 
 
-# Run Docker Compose environment.
+# Build the images, run migrations, and start two API replicas.
 #
 # Usage:
-#	make docker.up [( [background=no]
-#	                | background=yes [log=(no|yes)] )]
+#	make docker.up [background=no]
 
 docker.up: docker.down
-	docker compose up --build \
-		$(if $(call eq,$(background),yes),-d,--abort-on-container-exit)
-ifeq ($(background),yes)
-ifeq ($(log),yes)
-	docker compose logs -f
-endif
+	docker compose up --build -d --wait --wait-timeout 120
+ifneq ($(background),yes)
+	docker compose ps
 endif
 
 
+# Follow application logs.
+#
+# Usage:
+#	make docker.logs
+
+docker.logs:
+	docker compose logs -f app migrate nginx
 
 
 ##################
 # .PHONY section #
 ##################
 
-.PHONY: down up \
-        docker.down docker.up
+.PHONY: down logs up \
+        docker.down docker.logs docker.up
